@@ -1,14 +1,24 @@
 import { useForm } from "react-hook-form";
 import { TextField, Button, Container, Typography, Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const Login = () => {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const navigate = useNavigate();
 
-  const onSubmit = (data) => {
-    console.log("Login Data:", data);
-    navigate("/dashboard");
+  const onSubmit = async (data) => {
+    try {
+      const res = await axios.post("http://localhost:5000/api/auth/login", data);
+      console.log("Login Success:", res.data);
+
+      // save token for later API calls
+      localStorage.setItem("token", res.data.token);
+
+      navigate("/dashboard");
+    } catch (err) {
+      alert(err.response?.data?.msg || "Login failed");
+    }
   };
 
   return (
